@@ -17,7 +17,7 @@ OUTPUT=${3}
 source miniconda3/etc/profile.d/conda.sh
 conda activate eukaryotic_genome_assembly
 
-#run ASM on hap1, call with STATS_DIR SAMPLE_PREFIX
+#run ASM stats
 cd ${STATS_DIR}
 
 ./asmstats ${FASTA} > ${OUTPUT}.asm.stats
