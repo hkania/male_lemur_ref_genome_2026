@@ -9,7 +9,7 @@
 #SBATCH -c 30
 
 #Activate conda environment
-source /hpc/group/yoderlab/jcs165/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate mapping_calling
 
 #Set command line variables
