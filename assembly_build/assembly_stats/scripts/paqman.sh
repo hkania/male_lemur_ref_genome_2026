@@ -16,7 +16,7 @@ FULL_PATH=${4} # add to the end of command line submission, full path to minicon
 mkdir -p ${OUT_DIR}
 
 #Load conda environment
-source ${FULL_PATH}/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate paqman
 #Run paqman
 paqman.sh -a ${ASSEMBLY} -l ${READS} \
