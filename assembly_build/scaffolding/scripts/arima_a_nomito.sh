@@ -22,7 +22,7 @@ FILTER=${DIR_PATH}/scaffolding/scripts/filter_five_end.pl
 FILT_DIR=${DIR_PATH}/scaffolding/outputs/nomito/filtered_bams
 
 #Activate conda environment
-source /hpc/group/yoderlab/jcs165/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate eukaryotic_genome_assembly
 
 #Make directories if necessary
