@@ -59,13 +59,13 @@
 * Extensions should be {sample}_HiC_R1.fastq.gz & {sample}_HiC_R2.fastq.gz
 
 ### 6. Then, once you check all of the stats, run hifiasm while in the scaffolding folder!
-* Step 7 takes ~1 day
+* Step 6 takes ~1 day
 > _Note: Be sure to change the log file names in the script prior to running_
 
 `sbatch scripts/hifiasm.sh outputs/{sample}.fasta.gz inputs/{sample}_HiC_R1.fastq.gz inputs/{sample}_HiC_R2.fastq.gz outputs/{sample}`
 
 ### 7. Then, generate the fastas
-* Step 8 takes ~25 minutes hours
+* Step 7 takes ~25 minutes hours
 > _Note: Be sure to change the log file names in the script prior to running_
 
 `sbatch scripts/hifi_gz.sh {FULL_PATH}/scaffolding/outputs/{sample}`
