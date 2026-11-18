@@ -70,7 +70,7 @@
 `sbatch scripts/bam2bed.sh outputs/rep_dir/ {name}_genome {FULL_PATH}`
 
 ### 7. Then, run SALSA
-* Step 19 takes ~3-15 hours depending on each sequence file
+* Step 7 takes ~3-15 hours depending on each sequence file
 > _Note: Be sure to change the log file names in the script prior to running_
 > `{FULL_PATH}` corresponds to where you `scaffolding` folder is housed.
 
