@@ -13,7 +13,7 @@ GENOME_H1=${2}
 GENOME_H2=${3}
 
 #Activate conda environment
-source /hpc/group/yoderlab/jcs165/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate eukaryotic_genome_assembly
 
 #Run BWA index, call using bwa.sh CONSENSUS_FASTA_PATH HAP1_FASTA_PATH HAP2_FASTA_PATH
