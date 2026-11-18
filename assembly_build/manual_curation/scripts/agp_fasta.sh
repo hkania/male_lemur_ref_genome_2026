@@ -14,15 +14,15 @@ PRETEXT=${2}
 OUTPUT=${3}
 
 #activate environment
-source /hpc/group/yoderlab/jcs165/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate after_curation
-export PYTHONPATH=/hpc/group/yoderlab/jcs165/CAROSEG/ASSEMBLY/agp-tpf-utils/src
+export PYTHONPATH=agp-tpf-utils/src
 
 echo "STARTING SCRIPT"
 date
 
 #run python script to generate new AGP, run with FULL_PATH_SALSA_ASM FULL_PATH_PRETEXT_MC_AGP FULL_PATH_NEW_FASTA
-python /hpc/group/yoderlab/jcs165/CAROSEG/ASSEMBLY/agp-tpf-utils/src/tola/assembly/scripts/pretext_to_asm.py \
+python agp-tpf-utils/src/tola/assembly/scripts/pretext_to_asm.py \
 	-a ${ASSEMBLY} -p ${PRETEXT} -o ${OUTPUT}
 
 echo "DONE WITH SCRIPT"
