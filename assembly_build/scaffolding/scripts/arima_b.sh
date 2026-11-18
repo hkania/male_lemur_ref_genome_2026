@@ -30,11 +30,11 @@ TMP_DIR=${DIR_PATH}/scaffolding/temp
 PAIR_DIR=${DIR_PATH}/scaffolding/outputs/pair_dir
 REP_DIR=${DIR_PATH}/scaffolding/outputs/rep_dir
 CPU=32
-picard=/hpc/group/yoderlab/jcs165/miniconda3/envs/picard/share/picard-2.18.23-0/picard.jar
+picard=miniconda3/envs/picard/share/picard-2.18.23-0/picard.jar
 OUTPUTS=${DIR_PATH}/scaffolding/outputs/picard
 
 #Activate conda environment
-source /hpc/group/yoderlab/jcs165/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate eukaryotic_genome_assembly
 
 #Make directories if needed
