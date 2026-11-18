@@ -10,7 +10,7 @@
 
 #Create HiC heatmap from assembly using pretextmap
 #Activate pretext conda environment
-source /hpc/group/yoderlab/jcs165/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate pretext
 
 #Load samtools module from cluster
