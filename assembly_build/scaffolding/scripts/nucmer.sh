@@ -15,10 +15,10 @@ OUT_PREFIX=${2}
 QUERY_GENOME=${1}
 
 #Set script variables
-REF_GENOME=/hpc/group/yoderlab/hpk4/Eichler_HiFi/chromo/ncbi_dataset/data/GCA_040939455.2/Mmur4.0_cleaned_headers.fa
+REF_GENOME=Eichler_HiFi/chromo/ncbi_dataset/data/GCA_040939455.2/Mmur4.0_cleaned_headers.fa
 
 #Load mummer
-source /hpc/group/yoderlab/hpk4/miniconda3/etc/profile.d/conda.sh
+source miniconda3/etc/profile.d/conda.sh
 conda activate mummer4
 
 #Run mummer calling nucmer.sh INPUT_FASTA OUTPUT_PREFIX_FILEPATH
