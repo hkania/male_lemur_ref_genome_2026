@@ -1,25 +1,13 @@
-# This directory holds subdirectories with associated scripts and data for generating the raw plots of synteny figures included in the final publication.
-
-## Subdirectories:
-* /data: publication-specific metadata necessary for plotting with ntsynt_viz (does not include FASTA files)
-* /raw_plots: PNGs of the raw plots output from the visualization scripts
-* /scripts: scripts for generating the synteny blocks and raw plots
-
-# Scripts and data for running syntney and plotting with ntsynt and ntsynt_viz
+# Scripts for running syntney with ntsynt
 ## Dependencies:
 * ntsynt (can use the ntsynt.yaml file of this repository to build this with conda)
-* ntsynt-viz repository files (follow the instructions from the ntsynt-viz manual to download and compile the associated repository files, make sure you change the path in the plotting script to where the executables are location)
 
 ## Inputs
-* A genome assembly file
-* For visualizations:
-  * fais.tsv: tab-separated file with the full fai paths relative to where ntsynt_viz will be run
-  * names.tsv: tab-separated file with the name conversion and associated FASTA file
-  * order.tsv: tab-separated file with the order of sequences to appear top to bottom in final synteny tracks
+* Genome assembly files in FASTA format
+* Divergence estimate for block building (ntsynt has recommendations for doing so)
 
 ## Outputs (names will depend on how you set them)
 * ntsynt outputs a lot of files. The one of most importance is `ntSynt.k24.w1000.synteny_blocks.tsv` if you run the program without a prefix
-* ntsynt-viz produces a ribbon plot `ntSynt-viz_ribbon-plot_ribbon-plot.png` if you run the program without a prefix
 
 ## Steps
 ### 1. Run ntsynt to generate synteny blocks
@@ -28,10 +16,27 @@
  ```
  sbatch ntsynt_3.0.sh
  ```
-### 2. Generate the plot
-* Run the  `ntsynt_viz.sh` script to perform the taxonomy download
+
+# Scripts and data for running syntney with nucmer
+## Dependencies:
+* mummer4 (can use the mummer4.yaml file of this repository to build this with conda)
+
+## Inputs
+* Two assembly files in FASTA format
+
+## Outputs (names will depend on how you set them)
+* .delta: raw nucmer output
+* .filtered.delta: filtered numcer output
+* .coords <- this is the file for downstream plotting!
+
+## Steps
+### 1. Run ntsynt to generate synteny blocks
+* Run the `nucmer.sh` script
 ```
-sbatch ntsynt_viz.sh {BLOCKS_PATH} {FAI_TSV_PATH} {NAME_CONV_PATH} {ORDER_TSV_PATH}
+sbatch nucmer.sh {OUTPUT_DIRECTORY+OUTPUT_PREFIX} {REFERENCE_GENOME} {QUERY_GENOME}
 ```
-> Another option is to run the command outside of SLURM, as it does not take a crazy amount of time.
-> Note that to subset chromosomes, you need to use the --keep flag
+
+### 2. Run the awk script to clean the coordinate file for R plotting in CIRCOS
+```
+awk -f clean_nucmer.awk {INPUT}.coords > {OUTPUT_FILE.coords}
+```
