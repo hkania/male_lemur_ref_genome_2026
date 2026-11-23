@@ -1,3 +1,5 @@
+# This directory contains scripts for running synteny with ntsynt and nucmer.
+
 # Scripts for running syntney with ntsynt
 ## Dependencies:
 * ntsynt (can use the ntsynt.yaml file of this repository to build this with conda)
