@@ -1,0 +1,324 @@
+# The Snakefile is configured to run with a SLURM pluggin for some rules.
+# Note that the file can be easily adapted for other purposes, and places where these swaps would be fairly straightforward are notated.
+# The snakefile and repository are not actively maintained as of publication.
+# Prior to running, the Pfam database must be downloaded and the full path to the directory containing Pfam must be provided in the snakemake command.
+# Prior to running, the Snakefile should be moved into the directory containing all of EG's outputs.
+import os
+import sys
+import glob
+
+BASE = workflow.basedir
+genome_name = os.path.basename(BASE).replace("_EarlGrey", "")
+consensi_RM2 = glob.glob(
+    os.path.join(
+        BASE,
+        f"{genome_name}_RepeatModeler",
+        "RM_*",
+        "consensi.fa.classified"
+    )
+)
+
+consensi_EG = glob.glob(
+    os.path.join(
+        BASE,
+        f"{genome_name}_summaryFiles",
+        f"{genome_name}-families.fa.strained"
+    )
+)
+
+if len(consensi_RM2) != 1:
+    raise ValueError(
+        f"Expected one RepeatModeler consensi file, found {len(consensi)}:\n"
+        + "\n".join(consensi)
+    )
+    
+if len(consensi_EG) != 1:
+    raise ValueError(
+        f"Expected one EarlGrey consensi file, found {len(consensi)}:\n"
+        + "\n".join(consensi)
+    )
+
+CONSENSI_RM2 = consensi_RM2[0]
+CONSENSI_EG = consensi_EG[0]
+
+localrules: consensus_count, merge_primate_fasta, clean_primate_fasta, redun_table_95, notrdun_ids_95, fasta_build_80, redun_table_80, notrdun_ids_80, collate_ids, lengths_pull, priority_max, priority_fasta_build_prepfam, divergence_pull, pfam_run, good_blast_hits, append_pfam, append_blast, priority_fasta_build_final, priority_tbl_subset, mafft_prep
+
+rule all:
+    input:
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/rm2header2table.tab"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit.fa"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit_cln.fa"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/subfams95.clstr"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clusters.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/notredundant_95_500_ids.txt"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clustered_entries_wnlib_95_500_ids.txt"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clustered_entries_ids.txt"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/primate_fasta_w95_not_redun.fa"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/subfams80.clstr"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clusters.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/notredundant_80_500_ids.txt"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_wnlib_80_500_ids.txt"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_ids.txt"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_wcurated_80_500_ids.txt"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v1.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v2.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v3.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_prepfam.fa"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v4.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/pfam/out.orf"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/pfam/reduced.pfam"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/blast/red_vs-genome_blast.o"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/blast/red_vs_genome_good_blast.o"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v5.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v6.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_fin.fa"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_auto_fin.tsv"),
+        os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_nonauto_fin.tsv")
+
+rule consensus_count:
+    input:
+        fasta=CONSENSI_RM2
+    output:
+        table=os.path.join(workflow.basedir, "mc_priority_build/outputs/rm2header2table.tab")
+    conda:
+        "mc_priority_build/envs/te_annot.yaml"
+    shell:
+        """
+        perl ./mc_priority_build/scripts/rm2_fams2table.pl {input.fasta} {output.table}
+        """
+
+rule merge_primate_fasta:
+    input:
+        earlgrey_fasta=CONSENSI_EG,
+        primate_fasta=os.path.join(workflow.basedir, "mc_priority_build/data/primate_fasta_ad.fa")
+    output:
+        merged_fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit.fa")
+    shell:
+        "cat {input.earlgrey_fasta} {input.primate_fasta} > {output.merged_fasta}"
+
+rule clean_primate_fasta:
+    input:
+        merged_fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit.fa")
+    output:
+        merged_fasta_clean=os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit_cln.fa")
+    conda:
+        "mc_priority_build/envs/seqkit.yaml"
+    shell:
+        "seqkit replace -p '^(\S+).*$' -r '$1' {input.merged_fasta} > {output.merged_fasta_clean}"
+
+rule cdhit_95:
+    input:
+        merged_fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit_cln.fa")
+    output:
+        clusters=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/subfams95.clstr")
+    params:
+        clstr=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/subfams95")
+    resources:
+        nodes = 8,
+        runtime=1440
+    shell:
+        "./mc_priority_build/scripts/cdhit95.sh {input.merged_fasta} {params.clstr}"
+
+rule redun_table_95:
+    input:
+        clusters=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/subfams95.clstr")
+    output:
+        cluster_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clusters.tsv")
+    script:
+        "mc_priority_build/scripts/clstr_to_table.py"
+    
+rule notrdun_ids_95:
+    input:
+        cluster_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clusters.tsv")
+    output:
+        notrdun_list=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/notredundant_95_500_ids.txt"),
+        library_redun_list=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clustered_entries_wnlib_95_500_ids.txt"),
+        redun_list_all=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clustered_entries_ids.txt"),
+        curated_redun_list=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clustered_entries_wcurated_95_500_ids.txt")
+    script:
+        "mc_priority_build/scripts/id_lists.py"
+    
+rule fasta_build_80:
+    input:
+        clstr_redun=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clustered_entries_wcurated_95_500_ids.txt"),
+        merged_fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit_cln.fa")
+    output:
+        fasta_post95=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/primate_fasta_w95_not_redun.fa")
+    conda:
+        "mc_priority_build/envs/seqkit.yaml"
+    shell:
+        """
+        seqkit grep -v -f {input.clstr_redun} {input.merged_fasta} > {output.fasta_post95}
+        """
+    
+rule cdhit_80: #needs to be updated to use SLURM
+    input:
+        fasta_post95=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/primate_fasta_w95_not_redun.fa")
+    output:
+        clusters=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/subfams80.clstr")
+    params:
+        clstr=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/subfams80")
+    resources:
+        nodes = 8,
+        runtime=1440
+    shell:
+        "./mc_priority_build/scripts/cdhit80.sh {input.fasta_post95} {params.clstr}"
+
+rule redun_table_80:
+    input:
+        clusters=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/subfams80.clstr")
+    output:
+        cluster_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clusters.tsv")
+    script:
+        "mc_priority_build/scripts/clstr_to_table.py"
+                
+rule notrdun_ids_80:
+    input:
+        cluster_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clusters.tsv")
+    output:
+        notrdun_list=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/notredundant_80_500_ids.txt"),
+        library_redun_list=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_wnlib_80_500_ids.txt"),
+        redun_list_all=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_ids.txt"),
+        curated_redun_list=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_wcurated_80_500_ids.txt")
+    script:
+        "mc_priority_build/scripts/id_lists.py"
+        
+rule collate_ids:
+    input:
+        notrdun_list=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/notredundant_80_500_ids.txt"),
+        library_redun_list80=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_wnlib_80_500_ids.txt"),
+        library_redun_list95=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clustered_entries_wnlib_95_500_ids.txt"),
+        cluster_table_95=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit95/clusters.tsv"),
+        cluster_table_80=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clusters.tsv"),
+        cur_80=os.path.join(workflow.basedir, "mc_priority_build/outputs/cdhit80/clustered_entries_wcurated_80_500_ids.txt")
+    output:
+        priority_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v1.tsv")
+    script:
+        "mc_priority_build/scripts/priority_table_v1.py"
+
+rule lengths_pull:
+    input:
+        priority_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v1.tsv"),
+        fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit_cln.fa")
+    output:
+        priority_table2=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v2.tsv")
+    conda:
+        "mc_priority_build/envs/seqkit.yaml"
+    script:
+        "mc_priority_build/scripts/priority_table_add_len.py"
+
+rule priority_max:
+    input:
+        priority_table2=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v2.tsv")
+    output:
+        priority_table3=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v3.tsv")
+    script:
+        "mc_priority_build/scripts/keep_longest.py"
+
+rule priority_fasta_build_prepfam:
+    input:
+        table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v3.tsv"),
+        fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/merged_primate_fasta_precdhit_cln.fa")
+    output:
+        priority_fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_prepfam.fa")
+    conda:
+        "mc_priority_build/envs/seqkit.yaml"
+    shell:
+        r"""
+        seqkit grep \
+            -f <(cut -f1 {input.table}) \
+            {input.fasta} > {output.priority_fasta}
+        """
+
+rule divergence_pull:
+    input:
+        divergence_table=os.path.join(BASE, f"{genome_name}_summaryFiles", f"{genome_name}_divergence_summary_table.tsv"),
+        priority_table3=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v3.tsv")
+    output:
+        priority_table4=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v4.tsv")
+    script:
+        "mc_priority_build/scripts/add_divergence.py"
+
+rule pfam_run:
+    input:
+        fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_prepfam.fa"),
+        pfam_dir=config["pfam_dir"]
+    output:
+        orf=os.path.join(workflow.basedir, "mc_priority_build/outputs/pfam/out.orf"),
+        pfam_reduced=os.path.join(workflow.basedir, "mc_priority_build/outputs/pfam/reduced.pfam")
+    conda:
+        "mc_priority_build/envs/te_annot.yaml"
+    shell:
+        r"""
+        getorf -sequence {input.fasta} -outseq {output.orf} -minsize 300
+        pfam_scan.pl -fasta {output.orf} -dir {input.pfam_dir} -outfile {output.pfam_reduced}
+        """
+        
+rule blast:
+    input:
+        fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_prepfam.fa")
+    output:
+        blast_hits=os.path.join(workflow.basedir, "mc_priority_build/outputs/blast/red_vs-genome_blast.o")
+    params:
+        database_directory=os.path.join(workflow.basedir, f"{genome_name}_Database")
+    resources:
+        nodes = 4,
+        mem_mb=50000,
+        runtime=240
+    conda:
+        "mc_priority_build/envs/te_annot.yaml"
+    shell:
+        "./mc_priority_build/scripts/blast.sh {input.fasta} {output.blast_hits} {genome_name} {params.database_directory}"
+
+rule good_blast_hits:
+    input:
+        blast=os.path.join(workflow.basedir, "mc_priority_build/outputs/blast/red_vs-genome_blast.o")
+    output:
+        good_blast=os.path.join(workflow.basedir, "mc_priority_build/outputs/blast/red_vs_genome_good_blast.o")
+    shell:
+        r"""
+        awk 'BEGIN{{OFS="\t"}} $3 >= 80 && ($4/$13) > 0.5 {{print $0, $4/$13}}' {input.blast} > {output.good_blast}
+        """
+
+rule append_pfam:
+    input:
+        pfam=os.path.join(workflow.basedir, "mc_priority_build/outputs/pfam/reduced.pfam"),
+        table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v4.tsv")
+    output:
+        priority_table5=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v5.tsv")
+    script:
+        "mc_priority_build/scripts/add_pfam.py"
+
+rule append_blast:
+    input:
+        table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v5.tsv"),
+        blast_file=os.path.join(workflow.basedir, "mc_priority_build/outputs/blast/red_vs_genome_good_blast.o")
+    output:
+        priority_table6=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v6.tsv")
+    script:
+        "mc_priority_build/scripts/add_blast.py"
+
+rule priority_fasta_build_final:
+    input:
+        table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v6.tsv"),
+        fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_prepfam.fa")
+    output:
+        priority_fasta=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_fin.fa")
+    conda:
+        "mc_priority_build/envs/seqkit.yaml"
+    shell:
+        r"""
+        seqkit grep \
+            -f <(cut -f1 {input.table}) \
+            {input.fasta} > {output.priority_fasta}
+        """
+
+rule priority_tbl_subset:
+    input:
+        table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_v6.tsv")
+    output:
+        auto_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_auto_fin.tsv"),
+        nonauto_table=os.path.join(workflow.basedir, "mc_priority_build/outputs/priority_tables/priority_table_nonauto_fin.tsv")
+    script:
+        "mc_priority_build/scripts/auto_nonauto.py"
+
