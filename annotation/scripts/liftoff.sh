@@ -19,12 +19,10 @@ REF_NEW=${2}
 GFF=${3}
 OUT_DIR=${4}
 GEN=${5}
-CHROMS=${6}
 
 liftoff \
     -g ${GFF} -o ${GEN}.gff3 \
     -u unmapped_features_${GEN}.txt \
     -dir ${OUT_DIR} \
     -p 8 \
-    -chroms ${CHROMS} \
     ${REF_NEW} ${REF_OG}
