@@ -33,3 +33,36 @@
  ```
  snakemake -s manual_curation_Snakefile --cores 1 --profile mc_priority_build/profile/ --conda-frontend conda --conda-prefix ~/.snakemake/conda -p --verbose --config ref_genome={full_path_to_genome_used_by_EarlGrey} pfam_dir={full_path_to_pfam_directory}
  ```
+
+### 2. Reduce redundancy between haplotypes
+> Requires CD-HIT
+* Run `cdhit95.sh` to determine which repeats are shared between the haplotypes, then remove those that are redundant!
+```
+cat {PATH_TO_HAP1_priority_fin.fa} {PATH_TO_HAP2_priority_fin.fa} > {MERGED_HAPS.fa}
+bash cdhit.sh {MERGED_HAPS.fa} {OUTPUT_PREFIX}
+```
+
+### 3. Combine the non-redundant repeats with Dfam/RepBase primate repeats before running RepeatMasker
+> Requires earlgrey env with downloaded Dfam partitions
+* First extract the primate sequences (change the env path to your env location)
+```
+# Use pfam to extract the curated primate FASTA
+python3 miniconda3/envs/earlgrey7.2.6/share/RepeatMasker/famdb.py -i miniconda3/envs/earlgrey7.2.6/share/RepeatMasker/Libraries/famdb/ families \
+  --format fasta_name \
+  --include-class-in-name \
+  --ancestors \
+  --descendants \
+  'Primates' > all_primates_rm_dfam39_repbase.fa
+```
+* Then, merge with new sequences from EarlGrey
+```
+# You will need to build a FASTA with the removed redundant repeat sequences from the haplotypes above
+cat {NON_REDUNDANT_REPEATS.fa} {all_primates_rm_dfam39_repbase.fa} > {MERGED_FASTA_FOR_RM.fa}
+```
+
+### 4. Run RepeatMasker
+> Requires earlgrey env with downloaded Dfam partitions
+```
+sbatch repeatmasker_lib.sh {GENOME_FASTA} {MERGED_FASTA_FOR_RM.fa} {OUTPUT_DIRECTORY_PATH}
+```
+
