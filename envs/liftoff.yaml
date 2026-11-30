@@ -1,0 +1,10 @@
+name: Liftoff
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - liftoff
+  - agat
+  - samtools

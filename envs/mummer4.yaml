@@ -1,0 +1,8 @@
+name: mummer4
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - mummer4

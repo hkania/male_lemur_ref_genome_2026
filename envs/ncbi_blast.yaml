@@ -1,0 +1,8 @@
+name: ncbi_blast
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - blast=2.17.0

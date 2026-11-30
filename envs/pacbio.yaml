@@ -1,0 +1,8 @@
+name: pacbio
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - pbtk

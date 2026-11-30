@@ -1,0 +1,8 @@
+name: seqkit
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - seqkit

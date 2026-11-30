@@ -1,0 +1,19 @@
+name: snakemake
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - snakemake
+  - r-purrr
+  - r-yaml
+  - r-essentials
+  - r-dplyr
+  - r-tidyverse
+  - r-stringr
+  - r-base
+  - r-tidyr
+  - zlib
+  - matplotlib
+  - seaborn

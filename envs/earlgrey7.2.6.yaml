@@ -1,0 +1,8 @@
+name: earlgrey7.2.6
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - earlgrey=7.2.6

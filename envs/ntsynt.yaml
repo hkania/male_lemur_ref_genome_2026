@@ -1,0 +1,24 @@
+name: ntsynt
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - ntsynt
+  - quicktree
+  - r-base
+  - r-argparse
+  - bioconductor-treeio
+  - r-ggpubr
+  - bioconductor-ggtree
+  - r-phytools
+  - r-tidyr
+  - r-scales
+  - r-gggenomes
+  - r-stringr
+  - r-dplyr
+  - r-ggiraph
+  - r-tidytree
+  - r-ape
+  - r-svglite

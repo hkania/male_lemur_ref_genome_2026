@@ -1,0 +1,10 @@
+name: gfastats_env
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+  - https://repo.anaconda.com/pkgs/main
+  - https://repo.anaconda.com/pkgs/r
+dependencies:
+  - bioconda::gfastats

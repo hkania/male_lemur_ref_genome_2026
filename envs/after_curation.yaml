@@ -1,0 +1,11 @@
+name: after_curation
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - python=3.10
+  - biopython
+  - click
+  - pyyaml

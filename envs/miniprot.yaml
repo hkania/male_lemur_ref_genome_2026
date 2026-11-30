@@ -1,0 +1,8 @@
+name: miniprot
+channels:
+  - defaults
+  - conda-forge
+  - bioconda
+  - pwwang
+dependencies:
+  - miniprot
