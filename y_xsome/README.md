@@ -4,8 +4,8 @@
 ## Dependencies:
 * conda env with the following:
   * python3 with argparse, gzip, re, collections
-  * minimap2
-  * miniprot
+  * minimap2 (can use eukayotic_genome_assembly env)
+  * miniprot (can use miniprot env)
 
 ## Inputs
 * Genome Y assembly file in FASTA format
