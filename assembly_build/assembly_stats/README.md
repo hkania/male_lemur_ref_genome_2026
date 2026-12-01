@@ -27,3 +27,23 @@
 ```
  sbatch paqman.sh {GENOME.fa} {RAW_READS.fastq} {OUTPUT_DIRECTORY_PATH} {PATH_TO_PAQMAN_ENVIRONMENT_EXECUTABLES}
  ```
+
+### 3. Run minimap to get alignments for diversity statistic pi
+```
+sbatch minimap_for_pi.sh {HAP1_PATH} {HAP2_PATH} {OUTPUT_DIRECTORY_PATH} {OUTPUT PREFIX}
+```
+
+### 4. Convert SAM to PAF
+```
+paftools.js sam2paf {OUTPUTPRE}.sam > {NAME}.paf
+```
+
+### 5. Remove sex chromosomes and call variants
+```
+awk '$6 != "CHROMOSOME_X" && $6 != "CHROMOSOME_Y"' {NAME}.paf | sort -k6,6 -k8,8n | paftools.js call > variants_autosomes.txt
+```
+
+### 6. Generate pi
+```
+awk -f pi_calculation.awk variants_autosomes.txt
+```
