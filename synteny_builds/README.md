@@ -42,3 +42,37 @@ sbatch nucmer.sh {OUTPUT_DIRECTORY+OUTPUT_PREFIX} {REFERENCE_GENOME} {QUERY_GENO
 ```
 awk -f clean_nucmer.awk {INPUT}.coords > {OUTPUT_FILE.coords}
 ```
+
+# Scripts for running collinearity assessment across assemblies from ntsynt
+## Dependencies:
+* python3 environment with pandas, os, and re
+> Note, here the scripts are specific for the five assemblies compared in the Hops manuscript and the author's compute environment.
+
+## Inputs
+* .fais that match the ntsynt blocks.tsv
+* ntsynt blocks .tsv file
+
+## Outputs (names will depend on how you set them)
+* printed summary of collinearity between specified assemblies including percent base pairs collinear and percent base pairs syntenic
+* csv files outlining the relationship of syntenic chromosomes
+
+## Steps
+### 1. After running ntSynt, generate summaries of collinearity 
+* Run collinearity analysis between HopsII and Mmur_4.0/Inina haplotypes
+```
+python3 collinear_mmur4.0.py
+```
+
+* Run collinearity analysis between HopsII and Mmur_3.0
+```
+python3 collinear_mmur3.0.py
+```
+
+### 2. Generate nice CSV files that outline the chromosomal correspondence between the 5 assemblies in the manuscript
+```
+# This takes the synteny blocks output by ntSynt and generates a summary of chromosomes in terms of rearrangements, orientation flips, and 1:1 correspondence
+python3 chromosome_audit_to_excel.py
+
+# This takes the outputs from chromosome_audit_to_excel.py and generated annotated columns with what the discrepancies are between assemblies, specifically to flag when haplotypes from Inina are not equal
+python3 discrepancy.py
+```
