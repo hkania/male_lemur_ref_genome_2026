@@ -68,6 +68,11 @@ python3 collinear_mmur4.0.py
 python3 collinear_mmur3.0.py
 ```
 
+* Run analysis to determine syntenic blocks that feature inversions between pairwise comparisons of HopsII and Mmur_4.0
+```
+python3 inverted_blocks.py
+```
+
 ### 2. Generate nice CSV files that outline the chromosomal correspondence between the 5 assemblies in the manuscript
 ```
 # This takes the synteny blocks output by ntSynt and generates a summary of chromosomes in terms of rearrangements, orientation flips, and 1:1 correspondence
