@@ -172,6 +172,11 @@ python3 classify_sex_interchrom.py {prefix}.genome {prefix}_sd_sex_interchrom_ca
 # Run the python script to identify potential unplaced sex chromosome satellites
 python3 find_unplaced_sex_satellites.py {prefix}.genome {prefix}_rm.bed {prefix}_sex_all_partner_contigs.tsv {prefix}_unplaced_sex_sat {prefix}/*.dat
 
+# Summarize top 10 monomers per category of chromosome/sequence
+awk 'BEGIN{OFS="\t"} /^Sequence:/ {chr=$2} /^[0-9]/ {print chr, $1-1, $2, $3, $4, $14}' hap2/*.dat > hap2_trf_with_seq.bed # repeat for other haplotype
+bash sats_telo.sh # edit variable .bed names in script!!
+bash monomer_summary.sh {genome}_hap1.softmasked.fa.fai {genome}_hap2_softmasked.fa.fai # same results as with combining with RM sats/simples # edit variable .bed names in script!!
+
 # Run the python scripts to plot the location of satellites and SDs
 python3 plot_position_deciles.py {prefix}_sat_position_deciles.tsv {prefix}_sat_deciles.png
 python3 plot_position_deciles.py {prefix}_sd_position_deciles.tsv {prefix}_sd_deciles.png
