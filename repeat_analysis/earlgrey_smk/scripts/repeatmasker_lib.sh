@@ -19,7 +19,7 @@ mkdir -p ${OUTDIR}
 source miniconda3/etc/profile.d/conda.sh
 conda activate earlgrey7.2.6
 
-RepeatMasker -pa 16 -a -e rmblast \
+RepeatMasker -s -xsmall -pa 16 -a -e rmblast \
 	-dir ${OUTDIR} \
 	-lib ${LIBRARY} \
 	${FASTA}
