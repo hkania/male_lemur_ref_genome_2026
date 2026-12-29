@@ -4,12 +4,15 @@ library(dplyr)
 library(grid)
 library(readxl)
 
-#Set location for output PDF figure
-pdf("plotting/raw_plots/Y_schematic.pdf", width = 8, height = 11)
-grid.newpage()
-
 #ADD IN GENE TABLE
 genes <- read_excel("plotting/data/genes_table.xlsx")
+genes <- genes %>%
+  add_row(
+    Name = "SD",
+    Start = 10069000,
+    End = 10259797,
+    Category = "SD"
+  )
 
 genes <- genes %>% filter(Start > 0)
 
@@ -19,12 +22,13 @@ chr_length <- 10270627
 genes <- genes[order(genes$Start), ]
 
 #ADD IN COLORS
-  category_colors <- c(
-    "Y" = "#4477AA",
-    "PAR" = "#F28E2B",
-    "X" = "#EE6677"
-  )
-  
+category_colors <- c(
+  "Y" = "#4477AA",
+  "PAR" = "#F28E2B",
+  "X" = "#EE6677",
+  "SD" = "#228833"
+)
+
 #Set the plot layout
 chr_x <- 0.15
 label_x <- 0.27
@@ -66,7 +70,7 @@ pushViewport(viewport(
   width = 0.95,
   height = 0.95,
   xscale = c(0, 1),
-  yscale = c(0, chr_length),
+  yscale = c(-chr_length * 0.03, chr_length * 1.03),
   clip = "on"
 ))
 
@@ -99,17 +103,19 @@ for (i in seq_len(nrow(genes))) {
 
 #Add in lines and labels for genes
 for (i in seq_len(nrow(genes))) {
-
-    if (genes$Category[i] == "PAR") next
-
+  
+  if (genes$Category[i] == "PAR") next
+  if (genes$Category[i] == "PAR_sub") next
+  if (genes$Category[i] == "PAR_broke") next
+  
   gene_mid <- (genes$Start[i] + genes$End[i]) / 2
-
+  
   elbow_x <- 0.23
   
   grid.lines(
     x = unit(c(chr_x + 0.03, elbow_x, label_x - 0.015), "native"),
     y = unit(c(gene_mid, gene_mid, label_y[i]), "native"),
-    gp = gpar(col = "grey50", lwd = 0.6, col = category_colors[as.character(genes$Category[i])])
+    gp = gpar(lwd = 0.6, col = category_colors[as.character(genes$Category[i])])
   )
   
   grid.text(
@@ -132,7 +138,7 @@ par_genes <- genes[genes$Category == "PAR", ]
 if (nrow(par_genes) > 0) {
   
   par_mid <- (min(par_genes$Start) + max(par_genes$End)) / 2
-
+  
   grid.text(
     "PAR",
     x = chr_x - 0.06,
@@ -158,5 +164,35 @@ grid.roundrect(
   gp = gpar(fill = NA, col = "grey30", lwd = 1.2)
 )
 
-popViewport()
-dev.off()
+par_region <- genes %>% filter(Category == "PAR")
+
+scale_x <- 0.095
+tick_len <- 0.012
+
+# Generate ticks every 1 Mb (1,000,000 bp) up to chr_length
+tick_positions <- seq(0, floor(chr_length / 1e6) * 1e6, by = 1e6)
+grid.lines(
+  x = c(scale_x, scale_x),
+  y = c(0, chr_length),
+  default.units = "native",
+  gp = gpar(col = "black", lwd = 1)
+)
+grid.segments(
+  x0 = scale_x - tick_len,
+  x1 = scale_x,
+  y0 = tick_positions,
+  y1 = tick_positions,
+  default.units = "native",
+  gp = gpar(col = "black", lwd = 1)
+)
+
+grid.text(
+  label = paste0(tick_positions / 1e6, " Mb"),
+  x = scale_x - tick_len - 0.008,
+  y = tick_positions,
+  just = "right",
+  default.units = "native",
+  gp = gpar(fontsize = 8, col = "black")
+)
+
+dev.copy2pdf(file = "plotting/raw_plots/Y_schematic.pdf", width = 8, height = 11)
