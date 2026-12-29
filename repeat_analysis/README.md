@@ -4,12 +4,24 @@
 * bedtools (can use the eukaryotic_genome_assembly.yaml file of this repository)
 * python3 environment, the one included with the eukaryotic_genome_assembly.yaml file of this repository should be good
 * SEDEF (can install following the SEDEF online guidance, note that here everything is tuned to the specific cluster environment used by the author)
+* Dependencies described in the earlgrey_smk directory
 
 ## Inputs
-* 
+* Assembled haplotype FASTAs
 
-## Outputs (names will depend on how you set them)
-* 
+## Outputs
+* `2.5.5.80.10.50.2000.dat` files from TRF
+* .bed files with filtered tandem repeats `{prefix}_trf_repeats_sz15.bed`
+* .counts and .masked.intervals files from windowmasker
+* .bed file with masked regions from windowmasker
+* repeatmasker outputs & a .bed file from repeatmasker
+* Merged .bed with filtered repeats from TRF, windowmasker, & repeatmasker
+* filtered segmental duplications .bed file `{prefix}.sd.final.filtered.bed` & associated collapsed version `{prefix}.sd.nonredundant.bed`
+* filtered satellite .bed file `trf_sat.bed` & associated collapsed version `{prefix}.satellites.nonredundant.bed`
+* callable sites FASTA file `{prefix}.callable_acgt.bed`
+* Potential unplaced sex chromosome SDs & satellites `{out_prefix}_likely_sex_misassembled_contigs.tsv` & `{out_prefix}_unplaced_sat_candidates.tsv`
+* Top 10 monomers per category of chromosome/sequence `trf_top_monomers_by_category.tsv`
+* If elected, plot of where SDs and satellites are on specified chromosomes `{prefix}_sd_deciles.png`
 
 ## Steps
 
@@ -38,10 +50,10 @@ seqkit grep -r -v -p "CHR" input.fasta > trf_chunks/unplaced.fasta
 ls -d ${PATH_TO_CHUNK_DIR} > manifest.txt
 
 # Then submit trf.sh
-sbatch trf.sh ${PATH_TO_CHUNK_DIR} ${PATH_TO_OUTPUT_DIR} ${PATH_TO_MANIFEST_FILE}
+sbatch trf.sh {PATH_TO_CHUNK_DIR} {PATH_TO_OUTPUT_DIR} {PATH_TO_MANIFEST_FILE}
 ```
 
-# Filter the TRF .dat files to include repeats >= 15bp periods to match methods done for other primate genomic investigations and place into one bed file for merging
+* Filter the TRF .dat files to include repeats >= 15bp periods to match methods done for other primate genomic investigations and place into one bed file for merging
 ```
 awk '
   /^Sequence:/ { chr = $2 }
