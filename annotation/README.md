@@ -30,13 +30,14 @@
 * nonRNA_unmapped_genes.bed: bed file with unmapped gene locations in reference GFF
 * nonRNA_unmapped_genes.fa: FASTA file with full unmapped genes sequences
 * unmapped_genes_CDS.fa: FASTA file with coding sequences for unmapped genes
-* 
-
+* unmapped_nonRNA_hap(#)_blast.tsv: blast outputs of unmapped CDS regions 
+* unmapped_CDS_hap(#)_summary.tsv: Summary files of all the places where the unmapped genes contained blast hits
+* unrecovered_below80pct_summary.tsv: Summary of any CDS region not recovered by blast in either haplotype at ≥80% query coverage
 
 ### 1. Run python scripts to get bed file with unmapped features
 > Requires python with re, urllib.parse
 ```
-python grab_norna.py
+python3 grab_norna.py
 # will make a bed file with the coordinates of unmapped gene features from the GFF used for liftoff, excluding unmapped features that are RNA and likely unresolvable in repeat regions
 ```
 
@@ -66,6 +67,12 @@ blastn -query unmapped_genes_CDS.fa -db hap2_db -out unmapped_nonRNA_hap2_blast.
 ### 5. Get information about genes that did not map and also did not have blast hits
 > Requires python with pandas
 ```
-python unmapped_query_coverage.py
-python no_blasthits.py
+python3 unmapped_query_coverage.py
+python3 no_blasthits.py
+```
+
+### 6. Summarize blast results
+```
+python3 coverage_bins.py #Gives lists of coverage bins for CDS blast hits of unmapped liftoff features and lists any below 50% coverage
+python3 blast_annotation_coverages_across_haplotypes.py #Gives haplotype resolution of blast-recovered unmapped liftoff features
 ```
